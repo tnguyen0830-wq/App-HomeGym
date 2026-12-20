@@ -54,6 +54,8 @@ Dữ liệu nằm trong IndexedDB của trình duyệt trên điện thoại. X�
 | `index.html` | Khung trang, điều hướng dưới cùng |
 | `css/app.css` | Giao diện: đỏ, đen, trắng; sân khấu tối cho hình người |
 | `js/figure.js` | Bộ vẽ người SVG, **chép nguyên** từ `trang-mau.html` |
+| `js/figure3d.js` | Dựng ma-nơ-canh 3D từ cùng dữ liệu tư thế |
+| `vendor/` | three.js (MIT) |
 | `js/data.js` | 30 bài, lịch `D`, khởi động `W`, giãn cơ `C`, **chép nguyên** từ `trang-mau.html`, cộng thêm dụng cụ và bảng đổi bài |
 | `js/logic.js` | Hàm thuần: mức tạ, tăng tiến, chu kỳ 8 tuần, lịch, đổi đơn vị |
 | `js/store.js` | IndexedDB, số phiên bản dữ liệu và bước nâng cấp |
@@ -66,7 +68,8 @@ Dữ liệu nằm trong IndexedDB của trình duyệt trên điện thoại. X�
 Prompt cho phép tự chọn cách đơn giản nhất và ghi lại ở đây:
 
 - **Đối chiếu với file mẫu:** 30 bài, lịch, khởi động và giãn cơ trong prompt khớp hoàn toàn với `trang-mau.html`. Chỉ khác một chỗ: file mẫu ghi nghỉ 60–90 giây với bài cáp nhỏ, còn prompt ghi 75 giây. App theo prompt (bài lớn 120 giây, bài nhỏ 75 giây), và bạn chỉnh được trong Cài đặt.
-- **Kiểu hình người:** theo yêu cầu sau này của bạn, hình được tô theo kiểu ma-nơ-canh trắng trên sân khấu tối, cơ đang tập phát sáng đỏ. Tư thế, khớp và chuyển động vẫn lấy nguyên từ bộ vẽ trong file mẫu; chỉ đổi màu, đổ bóng và nền. Giao diện mặc định là Tối.
+- **Hình người 3D:** theo yêu cầu sau này của bạn, hình được dựng 3D bằng three.js (`js/figure3d.js`): ma-nơ-canh trắng, sân khấu tối, có bóng đổ, cơ đang tập phát sáng đỏ. Tư thế và chuyển động lấy từ dữ liệu trong file mẫu; khớp gối, khuỷu vẫn tính bằng `ik()` của bộ vẽ gốc. Trên màn hình Đang tập và trang chi tiết, kéo ngang để xoay hình. Danh sách dùng ảnh 3D tĩnh để máy chạy nhẹ. Máy không hỗ trợ WebGL thì app tự dùng hình vẽ 2D cũ. Giao diện mặc định là Tối.
+- **three.js** (giấy phép MIT, `vendor/three-LICENSE.txt`) được lưu sẵn trong thư mục `vendor/` để chạy khi mất mạng, không cần bước build.
 - **Lưu tạ:** mọi số tạ lưu bằng lb. Khi chọn kg, app chỉ đổi lúc hiện số. Khi gõ số bằng kg, app làm tròn về mức có thật trên dụng cụ, nên đổi qua lại không bị lệch.
 - **Chọn tạ:** nút + và − đi theo đúng các mức của dụng cụ: danh sách BowFlex, cáp mỗi nấc 12,5 lb, Smith = 35 lb + các cặp bánh bạn có. Chạm vào số để gõ trực tiếp.
 - **Cáp tối đa:** các mức cáp là bội số của 12,5 lb, không vượt mức tối đa trong Cài đặt. Với mặc định 160 lb, mức cao nhất là 150 lb. Hãy kiểm tra trên máy thật rồi sửa trong Cài đặt.

@@ -92,3 +92,8 @@ dialog .acts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .pics svg path[d="M0 186H200"],.fig svg path[d="M0 186H200"],.exitem svg path[d="M0 186H200"]{display:none}
 .pics svg [stroke="var(--hot)"],.pics svg [fill="var(--hot)"],.fig svg [stroke="var(--hot)"],.fig svg [fill="var(--hot)"],.exitem svg [stroke="var(--hot)"],.exitem svg [fill="var(--hot)"]{filter:url(#mqGlow)}
 .pics figcaption{color:#ddd}
+
+/* ---------- Hình 3D ---------- */
+.c3d{display:block;width:100%;height:auto;touch-action:pan-y;cursor:grab}
+.thumb3d{display:block;width:100%;height:auto;aspect-ratio:200/194}
+.hint3d{font-size:13px;color:var(--mut);text-align:center;margin:4px 0 0}

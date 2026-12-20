@@ -76,9 +76,32 @@
   function animate(el, x) { if (!el || !x.b) return; anim.set(el, x); if (!raf) raf = requestAnimationFrame(tick); }
   function bindAuto() { if (still) return; document.querySelectorAll('[data-auto]').forEach((el) => { const x = figOf(el.dataset.auto); animate(el.querySelector('svg'), x); }); }
   const figOf = (key) => { const [k, i] = key.split(':'); return k === 'w' ? W[+i] : k === 'c' ? C[+i] : E[k]; };
-  const pics = (x, key) => x.b
+  const has3D = () => !!window.Fig3D;
+  const pics = (x, key) => has3D()
+    ? `<div class="fig" data-live="${key}" data-play="0">${svgS(x, 0)}</div><p class="hint3d">Kéo ngang để xoay hình</p>`
+    : x.b
     ? `<div class="pics" data-pics="${key}"><figure>${svgS(x, 0)}<figcaption>${x.cap ? x.cap[0] : 'Đầu'}</figcaption></figure><figure>${svgS(x, 1, 'mvg')}<figcaption>${x.cap ? x.cap[1] : 'Cuối'}</figcaption></figure></div>`
     : `<div class="pics one">${svgS(x, 0)}</div>`;
+
+  /* ---------- hình 3D: thay hình vẽ khi máy hỗ trợ WebGL ---------- */
+  const live3D = new Map(); let thumbQ = [], thumbBusy = false;
+  function hydrate3D() {
+    live3D.clear();
+    document.querySelectorAll('[data-live]').forEach((el) => {
+      const key = el.dataset.live, x = figOf(key);
+      const h = Fig3D.mount(el, x, { play: el.dataset.play === '1' && !still && !!x.b, t: 0 });
+      live3D.set(key, h);
+    });
+    thumbQ = [...document.querySelectorAll('[data-thumb]')];
+    if (!thumbBusy) nextThumb();
+  }
+  function nextThumb() {
+    const el = thumbQ.shift(); if (!el) { thumbBusy = false; return; }
+    thumbBusy = true;
+    if (el.isConnected) { try { el.innerHTML = `<img class="thumb3d" alt="" src="${Fig3D.thumb(figOf(el.dataset.thumb), 0, el.dataset.thumb)}">`; } catch (e) { console.warn(e); } }
+    setTimeout(nextThumb, 0);
+  }
+  window.addEventListener('fig3d-ready', () => render());
 
   /* ---------- âm báo, rung, giữ màn hình sáng ---------- */
   let ac = null;
@@ -138,6 +161,7 @@
   window.addEventListener('hashchange', () => { ed = null; showSteps = false; render(); window.scrollTo(0, 0); });
 
   function render() {
+    if (!S.settings) return; // dữ liệu chưa đọc xong
     const [r, arg] = route();
     const working = r === 'tap' && cur;
     document.body.classList.toggle('working', !!working);
@@ -150,7 +174,7 @@
     else if (r === 'tien-bo') app.innerHTML = viewProgress();
     else if (r === 'cai-dat') app.innerHTML = viewSettings();
     else { if (r !== 'hom-nay') qs('nav.tabs a[data-tab="hom-nay"]').setAttribute('aria-current', 'page'); app.innerHTML = viewToday(); }
-    bindAuto();
+    if (has3D()) hydrate3D(); else bindAuto();
     afterRender && afterRender(); afterRender = null;
   }
   let afterRender = null;
@@ -225,7 +249,7 @@
     const warm = cur.phase === 'warm', list = warm ? W : C, i = warm ? cur.wi : cur.ci, mv = list[i];
     const p = L.parseMove(mv.d), key = (warm ? 'w:' : 'c:') + i;
     let h = `<div class="label">${warm ? 'Khởi động' : 'Giãn cơ'} ${i + 1}/${list.length}</div>
-      <div class="fig" data-auto="${key}">${svgS(mv, 0)}</div><h2>${esc(mv.n)}</h2><p class="hot" style="font-weight:700">${esc(mv.d)}</p><p>${esc(mv.p)}</p>`;
+      <div class="fig" data-auto="${key}" data-live="${key}" data-play="1">${svgS(mv, 0)}</div><h2>${esc(mv.n)}</h2><p class="hot" style="font-weight:700">${esc(mv.d)}</p><p>${esc(mv.p)}</p>`;
     if (p.sec) {
       const running = cur.timer && cur.timer.kind === 'move';
       const roundTxt = p.rounds > 1 ? `<p class="label" style="text-align:center">${p.perSide ? 'Bên' : 'Lần'} ${cur.round + 1}/${p.rounds}</p>` : '';
@@ -250,7 +274,7 @@
         ? `<div class="warn"><h3>Trước hiệp Smith đầu tiên</h3><ul><li>Đặt chốt an toàn thấp hơn điểm cuối của động tác một chút.</li><li>Thử móc khóa thanh khi chưa lắp tạ.</li><li>Kẹp chặt bánh tạ, kiểm tra cáp và móc khóa.</li></ul><button class="primary" style="width:100%" data-act="safe" data-k="smith">Đã kiểm tra</button></div>`
         : `<div class="warn"><h3>Trước khi dùng tạ đơn</h3><ul><li>Chỉ xoay núm khi tạ nằm trong khay. Hai đầu phải cùng một số.</li><li>Nhấc nhẹ lên vài cm để chắc các bánh đã khóa.</li><li>Cầm vào tay nắm, không cầm vào bánh tạ. Không thả rơi.</li></ul><button class="primary" style="width:100%" data-act="safe" data-k="db">Đã kiểm tra</button></div>`;
     }
-    h += `<div class="fig" data-auto="${code}">${svgS(e, 0)}</div>
+    h += `<div class="fig" data-auto="${code}" data-live="${code}" data-play="1">${svgS(e, 0)}</div>
       <h2>${esc(e.n)}</h2><p class="sub small">${esc(e.w)} · ${EQ_NAME[eq]}</p>
       <p style="font-weight:700">${target} hiệp × ${sug.lo}${sug.hi !== sug.lo ? '–' + sug.hi : ''} ${it.t.timed ? 'giây' : 'lần'}${it.t.perSide ? ' mỗi bên' : ''}${it.t.note ? ', ' + esc(it.t.note) : ''}${target !== it.t.sets ? ` <span class="tag">tuần ${cur.week}</span>` : ''}</p>`;
     if (lv.length) {
@@ -343,10 +367,10 @@
   function libItems() {
     const q = L.fold(lib.q.trim());
     const list = Object.entries(E).filter(([k, e]) => (!lib.g || e.g0 === lib.g) && (!lib.eq || META[k].eq === lib.eq) && (!q || L.fold(e.n + ' ' + e.en + ' ' + e.w).includes(q)));
-    return list.length ? list.map(([k, e]) => `<a class="exitem" href="#/thu-vien/${k}">${svgS(e, 0)}<b>${esc(e.n)}</b><span>${esc(e.g0)} · ${EQ_NAME[META[k].eq]}${e.ghe ? ' · cần ghế' : ''}</span></a>`).join('')
+    return list.length ? list.map(([k, e]) => `<a class="exitem" href="#/thu-vien/${k}"><span data-thumb="${k}">${svgS(e, 0)}</span><b>${esc(e.n)}</b><span>${esc(e.g0)} · ${EQ_NAME[META[k].eq]}${e.ghe ? ' · cần ghế' : ''}</span></a>`).join('')
       : '<p class="mut">Không có bài nào khớp.</p>';
   }
-  const moveCard = (m, key) => `<article class="card">${pics(m, key)}<h3 style="margin-top:8px">${esc(m.n)}</h3><p class="hot" style="font-weight:700;margin:2px 0">${esc(m.d)}</p><p class="small" style="margin:0">${esc(m.p)}</p>${m.b ? `<button class="ghost" style="margin-top:8px" data-act="play" data-key="${key}" aria-pressed="false">Xem chuyển động</button>` : ''}</article>`;
+  const moveCard = (m, key) => `<article class="card">${has3D() ? `<div class="fig" data-thumb="${key}" data-mv="${key}">${svgS(m, 0)}</div>` : pics(m, key)}<h3 style="margin-top:8px">${esc(m.n)}</h3><p class="hot" style="font-weight:700;margin:2px 0">${esc(m.d)}</p><p class="small" style="margin:0">${esc(m.p)}</p>${m.b ? `<button class="ghost" style="margin-top:8px" data-act="play" data-key="${key}" aria-pressed="false">Xem chuyển động</button>` : ''}</article>`;
   function viewExercise(k) {
     const e = E[k], m = META[k];
     const when = D.flatMap((d) => d[3].filter((r) => r[0] === k).map((r) => `${d[1]}: ${r[1]}`)).join('; ');
@@ -506,6 +530,10 @@
       /* thư viện */
       case 'filter': lib[b.dataset.k] = lib[b.dataset.k] === b.dataset.v ? '' : b.dataset.v; return render();
       case 'play': {
+        let h3 = live3D.get(b.dataset.key);
+        const mvBox = !h3 && has3D() && qs(`[data-mv="${b.dataset.key}"]`);
+        if (mvBox) { h3 = Fig3D.mount(mvBox, figOf(b.dataset.key), { play: false }); live3D.set(b.dataset.key, h3); }
+        if (h3) { h3.play(!h3.playing); b.textContent = h3.playing ? 'Dừng' : 'Xem chuyển động'; return b.setAttribute('aria-pressed', h3.playing); }
         const box = qs(`[data-pics="${b.dataset.key}"]`), s = box.querySelector('.mvg'), x = figOf(b.dataset.key), cap = s.nextElementSibling;
         if (anim.has(s)) { anim.delete(s); s.innerHTML = drawS(x, 1); b.textContent = 'Xem chuyển động'; cap.textContent = x.cap ? x.cap[1] : 'Cuối'; }
         else { animate(s, x); b.textContent = 'Dừng'; cap.textContent = 'Chuyển động'; }
