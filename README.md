@@ -45,7 +45,7 @@ App tự phát video nếu có file trong thư mục `videos/` (ví dụ `videos
 
 - Danh sách tên file: `videos/README.md`.
 - Câu lệnh để tạo video bằng AI cho cả 44 bài: `prompts-video.md`.
-- Tải lên: trên GitHub mở thư mục `videos` → **Add file → Upload files**. Nên dùng MP4 6–8 giây, dưới 5 MB.
+- Tải lên: trên GitHub mở thư mục `videos` → **Add file → Upload files**. Nên dùng MP4 8–10 giây, dưới 5 MB.
 - Video không được lưu để dùng khi mất mạng (file lớn). Khi mất mạng app quay về hình 3D.
 
 ## Sao lưu dữ liệu

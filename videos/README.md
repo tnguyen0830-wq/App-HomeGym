@@ -49,4 +49,4 @@
 | `cool-7.mp4` | Giãn cơ: Giãn bắp chân |
 | `cool-8.mp4` | Giãn cơ: Tư thế em bé |
 
-Gợi ý: MP4 (H.264), khung dọc 9:16 hoặc vuông, 6–8 giây, dưới 5 MB. Video phát không tiếng, tự lặp lại.
+Gợi ý: MP4 (H.264), khung dọc 9:16 hoặc vuông, 8–10 giây, dưới 5 MB. Video phát không tiếng, tự lặp lại.
