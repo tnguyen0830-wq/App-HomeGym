@@ -97,3 +97,4 @@ dialog .acts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .c3d{display:block;width:100%;height:auto;touch-action:pan-y;cursor:grab}
 .thumb3d{display:block;width:100%;height:auto;aspect-ratio:200/194}
 .hint3d{font-size:13px;color:var(--mut);text-align:center;margin:4px 0 0}
+.fig.vid{background:#111!important;display:flex;justify-content:center}.fig.vid video{display:block;width:100%;max-height:62vh;object-fit:contain;background:#111}

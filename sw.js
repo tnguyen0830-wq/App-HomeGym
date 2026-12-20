@@ -1,5 +1,5 @@
 /* Service worker: chạy khi mất mạng. Đổi VERSION mỗi lần sửa file để máy tải bản mới. */
-const VERSION = 'homegym-v3';
+const VERSION = 'homegym-v4';
 const FILES = ['./', 'index.html', 'css/app.css', 'js/figure.js', 'js/data.js', 'js/logic.js', 'js/store.js', 'js/app.js', 'js/figure3d.js', 'vendor/three.module.min.js', 'vendor/three.core.min.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 const FONT_CACHE = 'homegym-fonts';
@@ -20,6 +20,8 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (url.origin !== location.origin) return;
+  // Video tập: không lưu vào bộ nhớ (file lớn), để trình duyệt tự tải và tua
+  if (url.pathname.includes('/videos/')) return;
   // File của app: lấy từ bộ nhớ trước, mở trang khi mất mạng thì trả index.html
   e.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).catch(() => req.mode === 'navigate' ? caches.match('index.html') : Response.error())));
 });

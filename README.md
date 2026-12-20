@@ -39,6 +39,15 @@ Lưu ý: kho GitHub riêng tư chỉ bật được Pages với gói GitHub tr�
 
 **Cập nhật app:** sau khi sửa file, đổi số `VERSION` trong `sw.js` (ví dụ `homegym-v3`). Như vậy điện thoại mới tải bản mới. Mở app hai lần là thấy bản mới.
 
+## Video mẫu cho từng bài
+
+App tự phát video nếu có file trong thư mục `videos/` (ví dụ `videos/bench.mp4`, `videos/warm-1.mp4`, `videos/cool-1.mp4`). Bài chưa có video thì app hiện hình 3D (người giải phẫu trắng, cơ đang tập sáng đỏ, bàn tay nắm dụng cụ, kéo ngang để xoay).
+
+- Danh sách tên file: `videos/README.md`.
+- Câu lệnh để tạo video bằng AI cho cả 44 bài: `prompts-video.md`.
+- Tải lên: trên GitHub mở thư mục `videos` → **Add file → Upload files**. Nên dùng MP4 6–8 giây, dưới 5 MB.
+- Video không được lưu để dùng khi mất mạng (file lớn). Khi mất mạng app quay về hình 3D.
+
 ## Sao lưu dữ liệu
 
 Dữ liệu nằm trong IndexedDB của trình duyệt trên điện thoại. Xóa app, xóa dữ liệu trình duyệt hoặc đổi máy đều làm mất dữ liệu.

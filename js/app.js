@@ -80,18 +80,37 @@
   const pics = (x, key) => has3D()
     ? `<div class="fig" data-live="${key}" data-play="0">${svgS(x, 0)}</div><p class="hint3d">Kéo ngang để xoay hình</p>`
     : x.b
-    ? `<div class="pics" data-pics="${key}"><figure>${svgS(x, 0)}<figcaption>${x.cap ? x.cap[0] : 'Đầu'}</figcaption></figure><figure>${svgS(x, 1, 'mvg')}<figcaption>${x.cap ? x.cap[1] : 'Cuối'}</figcaption></figure></div>`
-    : `<div class="pics one">${svgS(x, 0)}</div>`;
+    ? `<div class="pics" data-pics="${key}" data-live="${key}"><figure>${svgS(x, 0)}<figcaption>${x.cap ? x.cap[0] : 'Đầu'}</figcaption></figure><figure>${svgS(x, 1, 'mvg')}<figcaption>${x.cap ? x.cap[1] : 'Cuối'}</figcaption></figure></div>`
+    : `<div class="pics one" data-live="${key}">${svgS(x, 0)}</div>`;
 
   /* ---------- hình 3D: thay hình vẽ khi máy hỗ trợ WebGL ---------- */
   const live3D = new Map(); let thumbQ = [], thumbBusy = false;
+  /* ---------- video thật (nếu có trong thư mục videos/) ---------- */
+  // bài tập: videos/<mã bài>.mp4 · khởi động: videos/warm-1.mp4 … · giãn cơ: videos/cool-1.mp4 …
+  const vidName = (key) => { const [k, i] = key.split(':'); return k === 'w' ? `warm-${+i + 1}` : k === 'c' ? `cool-${+i + 1}` : k; };
+  const vidSeen = new Map();
+  function hasVideo(key) {
+    if (!vidSeen.has(key)) vidSeen.set(key, fetch(`videos/${vidName(key)}.mp4`, { method: 'HEAD' }).then((r) => r.ok && /video|octet/.test(r.headers.get('content-type') || 'video')).catch(() => false));
+    return vidSeen.get(key);
+  }
+  function showVideo(el, key) {
+    const box = document.createElement('div'); box.className = 'fig vid'; box.dataset.video = key;
+    const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, autoplay: el.dataset.play === '1' && !still, src: `videos/${vidName(key)}.mp4` });
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-label', figOf(key).n + ', video mẫu');
+    if (!v.autoplay) v.preload = 'metadata';
+    v.addEventListener('error', () => { vidSeen.set(key, Promise.resolve(false)); });
+    box.appendChild(v); el.replaceWith(box);
+    const hint = box.nextElementSibling; if (hint && hint.classList.contains('hint3d')) hint.remove();
+    live3D.set(key, { play(on) { on ? v.play().catch(() => { }) : v.pause(); }, get playing() { return !v.paused; } });
+  }
   function hydrate3D() {
     live3D.clear();
     document.querySelectorAll('[data-live]').forEach((el) => {
       const key = el.dataset.live, x = figOf(key);
-      const h = Fig3D.mount(el, x, { play: el.dataset.play === '1' && !still && !!x.b, t: 0 });
-      live3D.set(key, h);
+      if (has3D()) live3D.set(key, Fig3D.mount(el, x, { play: el.dataset.play === '1' && !still && !!x.b, t: 0 }));
+      hasVideo(key).then((ok) => { if (ok && el.isConnected) showVideo(el, key); });
     });
+    if (!has3D()) return;
     thumbQ = [...document.querySelectorAll('[data-thumb]')];
     if (!thumbBusy) nextThumb();
   }
@@ -174,7 +193,7 @@
     else if (r === 'tien-bo') app.innerHTML = viewProgress();
     else if (r === 'cai-dat') app.innerHTML = viewSettings();
     else { if (r !== 'hom-nay') qs('nav.tabs a[data-tab="hom-nay"]').setAttribute('aria-current', 'page'); app.innerHTML = viewToday(); }
-    if (has3D()) hydrate3D(); else bindAuto();
+    hydrate3D(); if (!has3D()) bindAuto();
     afterRender && afterRender(); afterRender = null;
   }
   let afterRender = null;
@@ -532,7 +551,8 @@
       case 'play': {
         let h3 = live3D.get(b.dataset.key);
         const mvBox = !h3 && has3D() && qs(`[data-mv="${b.dataset.key}"]`);
-        if (mvBox) { h3 = Fig3D.mount(mvBox, figOf(b.dataset.key), { play: false }); live3D.set(b.dataset.key, h3); }
+        if (!h3 && await hasVideo(b.dataset.key)) { const el = qs(`[data-mv="${b.dataset.key}"]`) || qs(`[data-pics="${b.dataset.key}"]`); if (el) { showVideo(el, b.dataset.key); h3 = live3D.get(b.dataset.key); } }
+        if (!h3 && mvBox) { h3 = Fig3D.mount(mvBox, figOf(b.dataset.key), { play: false }); live3D.set(b.dataset.key, h3); }
         if (h3) { h3.play(!h3.playing); b.textContent = h3.playing ? 'Dừng' : 'Xem chuyển động'; return b.setAttribute('aria-pressed', h3.playing); }
         const box = qs(`[data-pics="${b.dataset.key}"]`), s = box.querySelector('.mvg'), x = figOf(b.dataset.key), cap = s.nextElementSibling;
         if (anim.has(s)) { anim.delete(s); s.innerHTML = drawS(x, 1); b.textContent = 'Xem chuyển động'; cap.textContent = x.cap ? x.cap[1] : 'Cuối'; }
