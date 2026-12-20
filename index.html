@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>App HomeGym</title>
+<meta name="description" content="App tập gym tại nhà bằng tiếng Việt: lịch tập, hình chuyển động, ghi tạ, đồng hồ nghỉ, gợi ý mức tạ.">
+<meta name="theme-color" content="#c8201c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="App HomeGym">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Saira+Condensed:wght@700;800&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<nav class="tabs" aria-label="Điều hướng">
+  <a href="#/hom-nay" data-tab="hom-nay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hôm nay</a>
+  <a href="#/thu-vien" data-tab="thu-vien"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 9v6M5 6v12M19 6v12M22 9v6M5 12h14"/></svg>Thư viện</a>
+  <a href="#/tien-bo" data-tab="tien-bo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 20h18M6 16v-4M11 16V8M16 16v-6M21 16V4"/></svg>Tiến bộ</a>
+  <a href="#/cai-dat" data-tab="cai-dat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Cài đặt</a>
+</nav>
+<dialog id="dlg"></dialog>
+<!-- Kiểu ma-nơ-canh: đổ bóng da trắng, cơ đang tập phát sáng -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<radialGradient id="mqSkin" gradientUnits="userSpaceOnUse" cx="70" cy="40" r="190"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#dedee3"/><stop offset="1" stop-color="#85858d"/></radialGradient>
+<radialGradient id="mqFar" gradientUnits="userSpaceOnUse" cx="70" cy="40" r="190"><stop offset="0" stop-color="#a9a9b0"/><stop offset="1" stop-color="#55555c"/></radialGradient>
+<filter id="mqGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs></svg>
+<script src="js/figure.js"></script>
+<script src="js/data.js"></script>
+<script src="js/logic.js"></script>
+<script src="js/store.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
