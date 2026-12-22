@@ -1,5 +1,5 @@
 /* Service worker: chạy khi mất mạng. Đổi VERSION mỗi lần sửa file để máy tải bản mới. */
-const VERSION = 'homegym-v4';
+const VERSION = 'homegym-v5';
 const FILES = ['./', 'index.html', 'css/app.css', 'js/figure.js', 'js/data.js', 'js/logic.js', 'js/store.js', 'js/app.js', 'js/figure3d.js', 'vendor/three.module.min.js', 'vendor/three.core.min.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 const FONT_CACHE = 'homegym-fonts';

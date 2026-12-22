@@ -39,7 +39,23 @@ const MAT = {
   mat: new THREE.MeshStandardMaterial({ color: 0x161618, roughness: 0.9 }),
   cable: new THREE.MeshStandardMaterial({ color: 0x101012, roughness: 0.6 })
 };
-const SPH = new THREE.SphereGeometry(1, 28, 20);
+// Vân thớ cơ: sọc dọc theo chiều dài khối cơ (như hình giải phẫu)
+function fibreTex(base, dark, light, n) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < n; i++) {
+    const x = (i + rnd() * 0.6) * 256 / n, w = 0.8 + rnd() * 1.6;
+    g.strokeStyle = rnd() < 0.7 ? dark : light; g.globalAlpha = 0.35 + rnd() * 0.45; g.lineWidth = w;
+    g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + (rnd() - .5) * 10, 85, x + (rnd() - .5) * 10, 170, x, 256); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 1); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const HOT_TEX = fibreTex('#ff4a36', '#a8180c', '#ff9a85', 46), MUS_TEX = fibreTex('#f4f4f6', '#b9b9c2', '#ffffff', 40);
+MAT.hot = new THREE.MeshStandardMaterial({ color: 0xffffff, map: HOT_TEX, emissive: 0xff2a14, emissiveMap: HOT_TEX, emissiveIntensity: 0.55, roughness: 0.42 });
+MAT.musc = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: MUS_TEX, bumpMap: MUS_TEX, bumpScale: 0.6, roughness: 0.4, clearcoat: 0.5, clearcoatRoughness: 0.4 });
+MAT.farM = new THREE.MeshPhysicalMaterial({ color: 0xd2d2d8, map: MUS_TEX, roughness: 0.45, clearcoat: 0.3 });
+const SPH = new THREE.SphereGeometry(1, 36, 24);
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 22, 1);
 const HEX = new THREE.CylinderGeometry(1, 1, 1, 6, 1);
 const BOX = new THREE.BoxGeometry(1, 1, 1);
@@ -67,14 +83,14 @@ function buildPose(x, t) {
   const add3 = (mesh) => { mesh.castShadow = true; mesh.receiveShadow = true; mesh.userData.tall = tall; grp.add(mesh); return mesh; };
   const ball = (pos, r, mat, sx = 1, sy = 1, sz = 1) => { const o = add3(new THREE.Mesh(SPH, mat)); o.position.copy(pos); o.scale.set(r * sx, r * sy, r * sz); return o; };
   // khối cơ: elip đặt trong hệ trục (q), tâm c
-  const blob = (c, q, rx, ry, rz, mat) => { const o = add3(new THREE.Mesh(SPH, mat)); o.position.copy(c); o.quaternion.copy(q); o.scale.set(rx, ry, rz); return o; };
+  const blob = (c, q, rx, ry, rz, mat) => { if (mat === MAT.hot) { rx *= 1.06; rz *= 1.12; } const o = add3(new THREE.Mesh(SPH, mat)); o.position.copy(c); o.quaternion.copy(q); o.scale.set(rx, ry, rz); return o; };
   const seg = (a, b, r1, r2, mat) => {
     const d = b.clone().sub(a), L = d.length() || 0.001;
     const o = add3(new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, 1, 24, 1), mat)); o.position.copy(a).addScaledVector(d, 0.5); o.scale.set(1, L, 1);
     o.quaternion.setFromUnitVectors(UP, d.normalize()); return o;
   };
   const rod = (a, b, r, mat) => { const d = b.clone().sub(a), L = d.length() || 0.001; const o = add3(new THREE.Mesh(CYL, mat)); o.position.copy(a).addScaledVector(d, 0.5); o.scale.set(r, L, r); o.quaternion.setFromUnitVectors(UP, d.normalize()); return o; };
-  const mk = (hot) => hot ? MAT.hot : MAT.skin;
+  const mk = (hot) => hot ? MAT.hot : MAT.musc;
   // pháp tuyến "phía trước" của đoạn 2D a→b: (dy, -dx) trên màn hình
   const frontN = (a2, b2) => { if (J.front) return V(0, 0, 1); const d = unit(sub(b2, a2)); return V(0, d[0], d[1]).normalize(); };
 
@@ -131,7 +147,7 @@ function buildPose(x, t) {
   J.legs.forEach((L, i) => {
     const lt = J.front ? 0 : (i === 0 ? 8.5 : -8.5), far = !J.front && i === 1 && !J.mirrorLeg;
     const mm = (i === 1 && m.leg2) ? m.leg2 : (i === 0 || J.mirrorLeg ? m : (m.leg2 || {}));
-    const base = far ? MAT.far : MAT.skin, hm = (on) => on ? MAT.hot : base;
+    const base = far ? MAT.far : MAT.skin, hm = (on) => on ? MAT.hot : (far ? MAT.farM : MAT.musc);
     const hip = P(L.hip, lt), knee = P(L.knee, lt), foot = P(L.foot, lt);
     seg(hip, knee, 8.2, 5.6, base); ball(knee, 5.4, base); seg(knee, foot, 5.4, 3.3, base); ball(foot, 3.6, base);
     seg(hip, hip.clone().lerp(knee, 0.4), 9.6, 8.6, MAT.short);
@@ -171,7 +187,7 @@ function buildPose(x, t) {
   J.arms.forEach((A, i) => {
     const lt = J.front ? 0 : (i === 0 ? 15 : -15);
     const far = !J.front && i === 1 && !J.mirrorArm, hotArm = i === 0 || J.mirrorArm || J.front;
-    const base = far ? MAT.far : MAT.skin, hm = (on) => on && hotArm ? MAT.hot : base;
+    const base = far ? MAT.far : MAT.skin, hm = (on) => on && hotArm ? MAT.hot : (far ? MAT.farM : MAT.musc);
     const sh = P(A.sh, lt), H = hands[i], el = P(A.el, (lt + (J.front ? 0 : (i ? -handLat : handLat))) / 2);
     const f = H.clone().sub(el).normalize(), wrist = H.clone().addScaledVector(f, -4.5);
     seg(sh, el, 5.2, 3.8, base); ball(el, 3.8, base); seg(el, wrist, 3.9, 2.6, base);
@@ -265,7 +281,10 @@ function dispose(g) { g.traverse((o) => { if (o.geometry && o.geometry !== SPH &
 function frame(st, x, box, yaw) {
   const front = !!x.a.s, c = box.getCenter(V(0, 0, 0)), size = box.getSize(V(0, 0, 0));
   st.mat.scale.set(Math.max(90, size.x + 30), 1.5, Math.max(70, size.z + 30)); st.mat.position.set(c.x, 0.75, c.z);
-  const az = (front ? 68 : 30) * Math.PI / 180 + (yaw || 0), el = 0.22;
+  // nhìn về phía có cơ đang tập: cơ phía sau (lưng, mông, đùi sau, tay sau, bắp chân) thì quay ra sau
+  const m = x.m || {}, backN = ['back', 'low', 'ham', 'glute', 'calf', 'tri'].filter((k) => m[k]).length, frontN = ['chest', 'abs', 'quad', 'bi'].filter((k) => m[k]).length;
+  const first = Object.keys(m)[0], behind = ['back', 'low', 'ham', 'glute', 'calf', 'tri'].includes(first) || backN > frontN;
+  const az = (front ? (behind ? -112 : 68) : (behind ? -38 : 30)) * Math.PI / 180 + (yaw || 0), el = 0.22;
   const r = Math.max(size.y, Math.hypot(size.x, size.z) * 0.85) / 2 / Math.tan(15 * Math.PI / 180) * 1.25;
   const target = V(c.x, c.y * 0.92, c.z);
   st.camera.position.set(target.x + Math.cos(az) * Math.cos(el) * r, target.y + Math.sin(el) * r, target.z + Math.sin(az) * Math.cos(el) * r);
