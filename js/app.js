@@ -77,6 +77,8 @@
   function bindAuto() { if (still) return; document.querySelectorAll('[data-auto]').forEach((el) => { const x = figOf(el.dataset.auto); animate(el.querySelector('svg'), x); }); }
   const figOf = (key) => { const [k, i] = key.split(':'); return k === 'w' ? W[+i] : k === 'c' ? C[+i] : E[k]; };
   const has3D = () => !!window.Fig3D;
+  // bản đồ cơ: hình người trước/sau, cơ đang tập tô đỏ
+  const muscleCard = (e, open) => window.MuscleMap ? `<details class="card mmcard"${open ? ' open' : ''}><summary><h3 style="display:inline">Cơ được tập</h3> <span class="small mut">${esc(e.w)}</span></summary>${MuscleMap.svg(e.m, { label: 'Cơ được tập: ' + e.w })}</details>` : '';
   const pics = (x, key) => has3D()
     ? `<div class="fig" data-live="${key}" data-play="0">${svgS(x, 0)}</div><p class="hint3d">Kéo ngang để xoay hình</p>`
     : x.b
@@ -296,6 +298,7 @@
     h += `<div class="fig" data-auto="${code}" data-live="${code}" data-play="1">${svgS(e, 0)}</div>
       <h2>${esc(e.n)}</h2><p class="sub small">${esc(e.w)} · ${EQ_NAME[eq]}</p>
       <p style="font-weight:700">${target} hiệp × ${sug.lo}${sug.hi !== sug.lo ? '–' + sug.hi : ''} ${it.t.timed ? 'giây' : 'lần'}${it.t.perSide ? ' mỗi bên' : ''}${it.t.note ? ', ' + esc(it.t.note) : ''}${target !== it.t.sets ? ` <span class="tag">tuần ${cur.week}</span>` : ''}</p>`;
+    h += muscleCard(e, false);
     if (lv.length) {
       h += `<div class="card"><div class="label">Mức tạ gợi ý</div>${sug.weight != null ? `<div class="sug"><span class="big">${fw(sug.weight)}</span><span class="mut small">${esc(weightNote(code, sug.weight))}</span></div>` : ''}<p class="small" style="margin:4px 0 0">${esc(sug.reason)}</p></div>`;
     } else h += `<div class="card"><p class="small" style="margin:0">${esc(sug.reason)}</p></div>`;
@@ -399,6 +402,7 @@
       ${pics(e, k)}${k === 'plank' ? '' : `<button class="ghost" style="width:100%" data-act="play" data-key="${k}" aria-pressed="false">Xem chuyển động</button>`}
       <p class="sub">${esc(e.en)}. Cơ chính: ${esc(e.w.toLowerCase())}.${e.ghe ? ' Cần ghế tập.' : ''} Dụng cụ: ${EQ_NAME[m.eq]}.</p>
       <p class="hot" style="font-weight:700">${esc(when || 'Bài thay thế, đổi vào cho đỡ chán')}</p>
+      ${muscleCard(e, true)}
       <div class="card"><h3>Các bước</h3><ol class="steps">${e.s.map((s) => `<li>${esc(s)}</li>`).join('')}</ol><p><b>Lỗi hay gặp:</b> ${esc(e.l)}</p>${e.k ? `<p style="margin:0"><b>Cách thay thế:</b> ${esc(e.k)}</p>` : ''}</div>
       ${sw.length ? `<p><b>Có thể đổi với:</b> ${sw.map((x) => `<a href="#/thu-vien/${x}">${esc(E[x].n)}</a>`).join(', ')}</p>` : ''}
       <div class="card"><h3>Lịch sử tạ</h3>${hist.length ? `<ul class="list">${hist.map((x) => `<li><span class="grow">${dmy(x.date)}</span><span>${x.sets.map((s) => (s.w != null ? fw(s.w) + '×' : '') + s.reps).join(', ')}</span></li>`).join('')}</ul>` : '<p class="mut" style="margin:0">Chưa tập bài này.</p>'}</div>

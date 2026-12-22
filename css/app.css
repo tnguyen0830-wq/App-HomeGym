@@ -98,3 +98,5 @@ dialog .acts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .thumb3d{display:block;width:100%;height:auto;aspect-ratio:200/194}
 .hint3d{font-size:13px;color:var(--mut);text-align:center;margin:4px 0 0}
 .fig.vid{background:#111!important;display:flex;justify-content:center}.fig.vid video{display:block;width:100%;max-height:62vh;object-fit:contain;background:#111}
+.mmcard summary{cursor:pointer;list-style:none}.mmcard summary::-webkit-details-marker{display:none}.mmcard summary::after{content:' ▾';color:var(--mut,#999)}.mmcard[open] summary::after{content:' ▴'}
+.mmcard .mmap{display:block;width:100%;max-width:420px;margin:8px auto 0;background:radial-gradient(ellipse 80% 70% at 50% 45%,#34343b,#18181b 80%);border-radius:10px;padding:8px 4px 2px}
