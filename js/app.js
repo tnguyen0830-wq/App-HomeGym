@@ -97,10 +97,12 @@
   }
   function showVideo(el, key) {
     const box = document.createElement('div'); box.className = 'fig vid'; box.dataset.video = key;
-    const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, autoplay: el.dataset.play === '1' && !still, src: `videos/${vidName(key)}.mp4` });
+    const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, autoplay: !still, src: `videos/${vidName(key)}.mp4` });
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-label', figOf(key).n + ', video mẫu');
     if (!v.autoplay) v.preload = 'metadata';
     v.addEventListener('error', () => { vidSeen.set(key, Promise.resolve(false)); });
+    const sync = () => { const b = qs(`[data-act="play"][data-key="${key}"]`); if (b) { b.textContent = v.paused ? 'Xem chuyển động' : 'Dừng'; b.setAttribute('aria-pressed', !v.paused); } };
+    v.addEventListener('play', sync); v.addEventListener('pause', sync);
     box.appendChild(v); el.replaceWith(box);
     const hint = box.nextElementSibling; if (hint && hint.classList.contains('hint3d')) hint.remove();
     live3D.set(key, { play(on) { on ? v.play().catch(() => { }) : v.pause(); }, get playing() { return !v.paused; } });
@@ -392,14 +394,14 @@
     return list.length ? list.map(([k, e]) => `<a class="exitem" href="#/thu-vien/${k}"><span data-thumb="${k}">${svgS(e, 0)}</span><b>${esc(e.n)}</b><span>${esc(e.g0)} · ${EQ_NAME[META[k].eq]}${e.ghe ? ' · cần ghế' : ''}</span></a>`).join('')
       : '<p class="mut">Không có bài nào khớp.</p>';
   }
-  const moveCard = (m, key) => `<article class="card">${has3D() ? `<div class="fig" data-thumb="${key}" data-mv="${key}">${svgS(m, 0)}</div>` : pics(m, key)}<h3 style="margin-top:8px">${esc(m.n)}</h3><p class="hot" style="font-weight:700;margin:2px 0">${esc(m.d)}</p><p class="small" style="margin:0">${esc(m.p)}</p>${m.b ? `<button class="ghost" style="margin-top:8px" data-act="play" data-key="${key}" aria-pressed="false">Xem chuyển động</button>` : ''}</article>`;
+  const moveCard = (m, key) => `<article class="card">${has3D() ? `<div class="fig" data-thumb="${key}" data-mv="${key}">${svgS(m, 0)}</div>` : pics(m, key)}<h3 style="margin-top:8px">${esc(m.n)}</h3><p class="hot" style="font-weight:700;margin:2px 0">${esc(m.d)}</p><p class="small" style="margin:0">${esc(m.p)}</p>${m.b || has3D() ? `<button class="ghost" style="margin-top:8px" data-act="play" data-key="${key}" aria-pressed="false">Xem chuyển động</button>` : ''}</article>`;
   function viewExercise(k) {
     const e = E[k], m = META[k];
     const when = D.flatMap((d) => d[3].filter((r) => r[0] === k).map((r) => `${d[1]}: ${r[1]}`)).join('; ');
     const sw = L.swapsFor(k, SWAPS, S.settings);
     const hist = history(k).slice(-12).reverse();
     return `<header class="top"><a class="btn ghost iconbtn" href="#/thu-vien" aria-label="Quay lại thư viện">‹</a><h1 style="font-size:28px">${esc(e.n)}</h1></header><main class="stack">
-      ${pics(e, k)}${k === 'plank' ? '' : `<button class="ghost" style="width:100%" data-act="play" data-key="${k}" aria-pressed="false">Xem chuyển động</button>`}
+      ${pics(e, k)}${k === 'plank' && !has3D() ? '' : `<button class="ghost" style="width:100%" data-act="play" data-key="${k}" aria-pressed="false">Xem chuyển động</button>`}
       <p class="sub">${esc(e.en)}. Cơ chính: ${esc(e.w.toLowerCase())}.${e.ghe ? ' Cần ghế tập.' : ''} Dụng cụ: ${EQ_NAME[m.eq]}.</p>
       <p class="hot" style="font-weight:700">${esc(when || 'Bài thay thế, đổi vào cho đỡ chán')}</p>
       ${muscleCard(e, true)}
