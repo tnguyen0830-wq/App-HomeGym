@@ -1,6 +1,6 @@
 # Thư mục video
 
-Đặt video MP4 vào đây, đúng tên dưới đây. App sẽ tự phát video thay cho hình 3D. Câu lệnh để tạo từng video nằm trong file `prompts-video.md` ở thư mục gốc.
+Đủ 44 video. Muốn thay video nào, đặt file MP4 mới trùng tên dưới đây.
 
 | Tên file | Bài |
 |---|---|
